@@ -52,28 +52,61 @@
             <h3>Monthly performance</h3>
           </div>
           <div class="legend">
-            <span><i class="dot blue"></i> This year</span>
-            <span><i class="dot muted"></i> Last year</span>
+            <span class="legend-item"><i class="dot blue"></i> This year</span>
+            <span class="legend-item"><i class="dot muted"></i> Last year</span>
           </div>
         </div>
 
-        <svg viewBox="0 0 720 280" class="chart" preserveAspectRatio="none" aria-label="Sales chart">
-          <defs>
-            <linearGradient id="salesFill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stop-color="#0a3aa0" stop-opacity="0.24" />
-              <stop offset="100%" stop-color="#0a3aa0" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <path :d="areaPath" fill="url(#salesFill)" />
-          <path :d="thisYearPath" fill="none" stroke="#0a3aa0" stroke-width="3.2" stroke-linecap="round" />
-          <path :d="lastYearPath" fill="none" stroke="#b7c3d9" stroke-dasharray="6 5" stroke-width="2.4" stroke-linecap="round" />
-          <g v-for="point in thisYearPoints" :key="`${point.x}-${point.y}`">
-            <circle :cx="point.x" :cy="point.y" r="4" fill="#fff" stroke="#0a3aa0" stroke-width="2.5" />
-          </g>
-          <g font-size="11" fill="#7a859a" text-anchor="middle">
-            <text v-for="(label, index) in monthLabels" :key="label" :x="index * step" y="246">{{ label }}</text>
-          </g>
-        </svg>
+        <div class="chart-stage">
+          <svg viewBox="0 0 720 300" class="chart" preserveAspectRatio="none" aria-label="Sales chart">
+            <defs>
+              <linearGradient id="salesFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="var(--primary)" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <g class="gridlines">
+              <line v-for="line in gridlines" :key="line.y" :x1="chartPadding.left" :x2="chartWidth - chartPadding.right" :y1="line.y" :y2="line.y" stroke="#e4ebf5" stroke-width="1" />
+            </g>
+
+            <path :d="areaPath" fill="url(#salesFill)" />
+            <path :d="thisYearPath" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path :d="lastYearPath" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" />
+
+            <g class="data-points">
+              <g v-for="point in thisYearPoints" :key="`ty-${point.x}-${point.y}`">
+                <circle :cx="point.x" :cy="point.y" r="5" fill="var(--primary)" />
+                <circle :cx="point.x" :cy="point.y" r="9" fill="var(--primary)" fill-opacity="0.15" class="pulse" />
+              </g>
+              <g v-for="point in lastYearPoints" :key="`ly-${point.x}-${point.y}`">
+                <circle :cx="point.x" :cy="point.y" r="4" fill="var(--muted)" />
+              </g>
+            </g>
+
+            <g class="axis-labels" font-size="11" fill="var(--muted)" font-weight="600" text-anchor="middle">
+              <text v-for="(label, index) in monthLabels" :key="label" :x="chartPadding.left + index * step" y="270">{{ label }}</text>
+            </g>
+
+            <path :d="areaPath" fill="url(#salesFill)" />
+            <path :d="thisYearPath" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path :d="lastYearPath" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" />
+
+            <g class="data-points">
+              <g v-for="point in thisYearPoints" :key="`ty-${point.x}-${point.y}`">
+                <circle :cx="point.x" :cy="point.y" r="5" fill="var(--primary)" />
+                <circle :cx="point.x" :cy="point.y" r="9" fill="var(--primary)" fill-opacity="0.15" class="pulse" />
+              </g>
+              <g v-for="point in lastYearPoints" :key="`ly-${point.x}-${point.y}`">
+                <circle :cx="point.x" :cy="point.y" r="4" fill="var(--muted)" />
+              </g>
+            </g>
+
+            <g class="axis-labels" font-size="11" fill="var(--muted)" font-weight="600" text-anchor="middle">
+              <text v-for="(label, index) in monthLabels" :key="label" :x="index * step + (step === 66 ? 6 : 0)" y="270">{{ label }}</text>
+            </g>
+          </svg>
+        </div>
       </article>
 
       <aside class="panel side-panel">
@@ -182,8 +215,12 @@ const dashboard = ref({
 
 const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const chartWidth = 720;
-const chartHeight = 240;
-const step = chartWidth / 11;
+const chartHeight = 260;
+const chartPadding = { top: 30, right: 20, bottom: 50, left: 50 };
+const innerWidth = chartWidth - chartPadding.left - chartPadding.right;
+const innerHeight = chartHeight - chartPadding.top - chartPadding.bottom;
+const step = innerWidth / 11;
+const gridCount = 5;
 
 const maxSales = computed(() => {
   const values = [...dashboard.value.sales.thisYear, ...dashboard.value.sales.lastYear].map(Number);
@@ -191,8 +228,8 @@ const maxSales = computed(() => {
 });
 
 function buildPoint(value, index, maxValue) {
-  const x = index * step;
-  const y = chartHeight - (Number(value || 0) / maxValue) * (chartHeight - 24);
+  const x = chartPadding.left + index * step;
+  const y = chartPadding.top + innerHeight - (Number(value || 0) / maxValue) * innerHeight;
   return { x, y };
 }
 
@@ -212,7 +249,16 @@ const areaPath = computed(() => {
   if (!thisYearPoints.value.length) return '';
   const last = thisYearPoints.value[thisYearPoints.value.length - 1];
   const first = thisYearPoints.value[0];
-  return `${thisYearPath.value} L${Math.round(last.x)},${chartHeight} L${Math.round(first.x)},${chartHeight} Z`;
+  return `${thisYearPath.value} L${Math.round(last.x)},${chartPadding.top + innerHeight} L${Math.round(first.x)},${chartPadding.top + innerHeight} Z`;
+});
+
+const gridlines = computed(() => {
+  const lines = [];
+  for (let i = 0; i < gridCount; i++) {
+    const y = chartPadding.top + (innerHeight / (gridCount - 1)) * i;
+    lines.push({ y });
+  }
+  return lines;
 });
 
 const statCards = computed(() => [
@@ -266,12 +312,11 @@ onMounted(loadDashboard);
 </script>
 
 <style scoped>
-.hero-card,
 .panel,
 .stat-card {
-  border: 1px solid #d6deeb;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: var(--shadow);
 }
 
 .hero-card {
@@ -467,34 +512,106 @@ onMounted(loadDashboard);
 .legend {
   display: flex;
   gap: 14px;
-  color: #667085;
+  color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-.legend span {
+.legend-item {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(26, 61, 182, 0.04);
+  transition: background 0.2s ease;
+}
+
+.legend-item:hover {
+  background: rgba(26, 61, 182, 0.08);
 }
 
 .dot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .dot.blue {
-  background: #0a3aa0;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26, 61, 182, 0.12);
 }
 
 .dot.muted {
-  background: #b7c3d9;
+  background: var(--muted);
+  opacity: 0.7;
 }
 
 .chart {
   width: 100%;
   height: 320px;
+}
+
+.chart-stage {
+  position: relative;
+  width: 100%;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(26, 61, 182, 0.03), transparent 50%),
+    var(--panel);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 20px 16px 12px;
+  overflow: hidden;
+}
+
+.chart-stage::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  opacity: 0.7;
+}
+
+.gridlines line {
+  transition: stroke 0.2s ease;
+}
+
+.data-points {
+  transition: transform 0.3s ease;
+}
+
+.data-points circle.pulse {
+  animation: pulse 2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.axis-labels text {
+  transition: fill 0.2s ease;
+}
+
+.chart-panel:hover .gridlines line {
+  stroke: #d4dcea;
+}
+
+.chart-panel:hover .axis-labels text {
+  fill: var(--text);
 }
 
 .side-panel {

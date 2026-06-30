@@ -1,53 +1,75 @@
 <template>
-  <div class="page-shell">
+  <div class="profile-layout">
     <SectionHeading kicker="Account" title="Profile" subtitle="Update name, email, and password." />
 
-    <div class="page-grid">
-      <aside class="panel profile-summary">
-        <div class="avatar">{{ initials }}</div>
-        <strong>{{ auth.user?.name || 'User' }}</strong>
-        <p class="muted">{{ auth.user?.email }}</p>
-        <div class="summary-pill">Signed in account</div>
+    <div class="profile-grid">
+      <aside class="profile-card">
+        <div class="profile-card-glow" aria-hidden="true" />
+        <div class="profile-avatar">
+          <span class="avatar-text">{{ initials }}</span>
+          <span class="avatar-ring" aria-hidden="true" />
+        </div>
+        <strong class="profile-name">{{ auth.user?.name || 'User' }}</strong>
+        <p class="profile-email">{{ auth.user?.email }}</p>
+        <span class="profile-badge">
+          <span class="profile-badge-dot" aria-hidden="true" />
+          Signed in account
+        </span>
       </aside>
 
-      <div class="stack">
-        <section class="panel">
+      <div class="profile-stack">
+        <section class="profile-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Profile details</h3>
+              <p class="panel-subtitle">Update your personal information.</p>
+            </div>
+          </div>
           <p v-if="loadError" class="form-error" role="alert">{{ loadError }}</p>
           <p v-if="profileMessage" class="form-success" role="status">{{ profileMessage }}</p>
-          <h3>Profile details</h3>
-          <form class="form" @submit.prevent="updateProfile">
-            <label>
-              <span>Name</span>
-              <input v-model="profile.name" placeholder="Name" />
+          <form class="profile-form" @submit.prevent="updateProfile">
+            <label class="field">
+              <span class="field-label">Name</span>
+              <input v-model="profile.name" class="field-input" placeholder="Your full name" />
             </label>
-            <label>
-              <span>Email</span>
-              <input v-model="profile.email" type="email" placeholder="Email" />
+            <label class="field">
+              <span class="field-label">Email</span>
+              <input v-model="profile.email" class="field-input" type="email" placeholder="you@example.com" />
             </label>
-            <button class="primary-btn" type="submit" :disabled="savingProfile">
-              {{ savingProfile ? 'Saving...' : 'Save Profile' }}
-            </button>
+            <div class="form-actions">
+              <button class="btn-primary" type="submit" :disabled="savingProfile">
+                <span v-if="!savingProfile">Save profile</span>
+                <span v-else class="btn-loading">Saving...</span>
+              </button>
+            </div>
           </form>
         </section>
 
-        <section class="panel">
-          <h3>Change password</h3>
-          <form class="form" @submit.prevent="changePassword">
-            <label>
-              <span>Current password</span>
-              <input v-model="password.current_password" type="password" placeholder="Current Password" />
+        <section class="profile-panel profile-panel--alt">
+          <div class="panel-header">
+            <div>
+              <h3>Change password</h3>
+              <p class="panel-subtitle">Ensure your account stays secure.</p>
+            </div>
+          </div>
+          <form class="profile-form" @submit.prevent="changePassword">
+            <label class="field">
+              <span class="field-label">Current password</span>
+              <input v-model="password.current_password" class="field-input" type="password" placeholder="••••••••" />
             </label>
-            <label>
-              <span>New password</span>
-              <input v-model="password.password" type="password" placeholder="New Password" />
+            <label class="field">
+              <span class="field-label">New password</span>
+              <input v-model="password.password" class="field-input" type="password" placeholder="••••••••" />
             </label>
-            <label>
-              <span>Confirm new password</span>
-              <input v-model="password.password_confirmation" type="password" placeholder="Confirm New Password" />
+            <label class="field">
+              <span class="field-label">Confirm new password</span>
+              <input v-model="password.password_confirmation" class="field-input" type="password" placeholder="••••••••" />
             </label>
-            <button class="ghost-btn" type="submit" :disabled="savingPassword">
-              {{ savingPassword ? 'Updating...' : 'Change Password' }}
-            </button>
+            <div class="form-actions">
+              <button class="btn-ghost" type="submit" :disabled="savingPassword">
+                {{ savingPassword ? 'Updating...' : 'Change password' }}
+              </button>
+            </div>
           </form>
         </section>
       </div>
@@ -128,115 +150,306 @@ async function changePassword() {
 </script>
 
 <style scoped>
-.page-shell {
+.profile-layout {
   display: grid;
-  gap: 20px;
+  gap: 22px;
+  width: 100%;
+  padding: 24px 32px;
 }
 
-.page-grid {
+.profile-grid {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   gap: 18px;
+  align-items: start;
 }
 
-.panel {
-  padding: 24px;
-  border: 1px solid #d6deeb;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
-}
-
-.profile-summary {
+.profile-card {
+  position: relative;
   display: grid;
   place-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 28px 20px 24px;
+  border: 1px solid rgba(214, 222, 235, 0.92);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
   text-align: center;
-  align-self: start;
+  overflow: hidden;
 }
 
-.avatar {
+.profile-card-glow {
+  position: absolute;
+  inset: auto auto -30px -20px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10, 58, 160, 0.18), transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.profile-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 84px;
   height: 84px;
-  display: grid;
-  place-items: center;
   border-radius: 24px;
   background: linear-gradient(135deg, #0a3aa0, #0f8a47);
   color: #fff;
   font-size: 30px;
   font-weight: 800;
+  box-shadow: 0 14px 28px rgba(10, 58, 160, 0.25);
 }
 
-.summary-pill {
-  padding: 8px 12px;
+.avatar-text {
+  position: relative;
+  z-index: 1;
+}
+
+.avatar-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 28px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.profile-name {
+  font-size: 18px;
+  line-height: 1.1;
+  color: #0d1e3b;
+  margin-top: 4px;
+}
+
+.profile-email {
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: #eef3ff;
   color: #0a2e9a;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-h3 {
-  margin: 0 0 18px;
+.profile-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0f8a47;
+  box-shadow: 0 0 0 3px rgba(15, 138, 71, 0.18);
+}
+
+.profile-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.profile-panel {
+  padding: 24px;
+  border: 1px solid rgba(214, 222, 235, 0.92);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+  display: grid;
+  gap: 18px;
+}
+
+.profile-panel--alt {
+  border-color: rgba(214, 222, 235, 0.8);
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 18px;
   color: #0a2e9a;
 }
 
-.muted {
+.panel-subtitle {
+  margin: 4px 0 0;
   color: #667085;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-.form {
+.profile-form {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
-label {
+.field {
   display: grid;
   gap: 6px;
 }
 
-label span {
+.field-label {
   font-size: 13px;
   font-weight: 700;
   color: #31415f;
 }
 
-input {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid #cfd9ea;
-  background: #fff;
+.field-input {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d5deee;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text);
   outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
-input:focus {
-  border-color: #0a3aa0;
-  box-shadow: 0 0 0 4px rgba(10, 58, 160, 0.08);
+.field-input::placeholder {
+  color: #a1aec0;
 }
 
-.primary-btn,
-.ghost-btn {
-  min-height: 42px;
+.field-input:hover {
+  border-color: #c4d0e6;
+}
+
+.field-input:focus {
+  border-color: rgba(26, 61, 182, 0.5);
+  box-shadow: 0 0 0 4px rgba(26, 61, 182, 0.08);
+  background: #fff;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn-primary,
+.btn-ghost {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
   border: 1px solid transparent;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
-.primary-btn {
-  background: #0a3aa0;
+.btn-primary {
+  background: linear-gradient(135deg, #0a3aa0, #173a8f);
   color: #fff;
+  box-shadow: 0 10px 24px rgba(10, 58, 160, 0.28);
 }
 
-.ghost-btn {
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(10, 58, 160, 0.35);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 8px 18px rgba(10, 58, 160, 0.25);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-loading::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.btn-ghost {
   background: #fff;
   color: #18233f;
-  border-color: #d6deeb;
+  border-color: #d1d7e5;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: #f6f8fb;
+  border-color: #c4cdde;
+  transform: translateY(-1px);
+}
+
+.form-error {
+  padding: 10px 12px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.06);
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.form-success {
+  padding: 10px 12px;
+  border: 1px solid rgba(15, 138, 71, 0.2);
+  border-radius: 10px;
+  background: rgba(15, 138, 71, 0.06);
+  color: #0f5e43;
+  font-size: 13px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 980px) {
-  .page-grid {
+  .profile-grid {
     grid-template-columns: 1fr;
+  }
+
+  .profile-card {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    text-align: left;
+    gap: 10px 14px;
+  }
+
+  .profile-avatar {
+    grid-row: 1 / 3;
+  }
+
+  .profile-email {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    max-width: none;
+  }
+
+  .profile-badge {
+    justify-self: start;
   }
 }
 </style>

@@ -56,15 +56,17 @@
       </div>
 
       <div class="quick-actions" aria-label="Quick actions">
-        <RouterLink class="icon-btn" to="/wishlist" aria-label="Wishlist">
+        <RouterLink class="icon-btn" :class="{ pulse: ui.lastAction === 'wishlist' }" to="/wishlist" aria-label="Wishlist">
           <span class="material-symbols-outlined">favorite</span>
+          <span v-if="ui.wishlistCount > 0" class="icon-badge">{{ iconBadge(ui.wishlistCount) }}</span>
         </RouterLink>
-        <RouterLink class="icon-btn cart-btn" to="/cart" aria-label="Cart">
+        <RouterLink class="icon-btn cart-btn" :class="{ pulse: ui.lastAction === 'cart' }" to="/cart" aria-label="Cart">
           <span class="material-symbols-outlined">shopping_cart</span>
-          <span v-if="cartCount > 0" class="cart-badge">{{ cartBadge }}</span>
+          <span v-if="ui.cartCount > 0" class="cart-badge">{{ iconBadge(ui.cartCount) }}</span>
         </RouterLink>
-        <RouterLink class="icon-btn" to="/orders" aria-label="Orders">
+        <RouterLink class="icon-btn" :class="{ pulse: ui.lastAction === 'orders' }" to="/orders" aria-label="Orders">
           <span class="material-symbols-outlined">inventory_2</span>
+          <span v-if="ui.orderCount > 0" class="icon-badge orders">{{ iconBadge(ui.orderCount) }}</span>
         </RouterLink>
       </div>
 
@@ -104,16 +106,19 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import api from '../services/api';
+import { useUiStore } from '../stores/ui';
 
 const auth = useAuthStore();
+const ui = useUiStore();
 const router = useRouter();
 const searchQuery = ref('');
 const searchResults = ref([]);
 const showSuggestions = ref(false);
 const isSearching = ref(false);
-const cartCount = ref(0);
 const accountMenuOpen = ref(false);
 let searchTimer = null;
+let searchAbortController = null;
+const searchCache = new Map();
 
 const avatarSrc = computed(() => auth.user?.avatar || auth.user?.image || auth.user?.photo || '');
 const userInitials = computed(() => {
@@ -131,11 +136,13 @@ const searchRouteQuery = computed(() => {
   return query ? { q: query } : {};
 });
 
-const cartBadge = computed(() => (cartCount.value > 99 ? '99+' : String(cartCount.value)));
-
 function productThumb(product) {
   const image = product?.image || product?.images?.[0]?.path || '';
   return image ? { backgroundImage: `url(${image})` } : {};
+}
+
+function iconBadge(value) {
+  return value > 99 ? '99+' : String(value);
 }
 
 function hideSuggestions() {
@@ -166,18 +173,42 @@ function submitSearch() {
 
 async function loadCartCount() {
   if (!auth.isAuthenticated) {
-    cartCount.value = 0;
+    safeSetCounts({ cart: 0, wishlist: 0, orders: 0 });
     return;
   }
 
   try {
-    const { data } = await api.get('/cart');
-    cartCount.value = Array.isArray(data)
-      ? data.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
-      : 0;
+    const [cartResponse, wishlistResponse, ordersResponse] = await Promise.all([
+      api.get('/cart'),
+      api.get('/wishlist'),
+      api.get('/orders'),
+    ]);
+
+    const cartItems = Array.isArray(cartResponse.data) ? cartResponse.data : [];
+    const wishlistItems = Array.isArray(wishlistResponse.data) ? wishlistResponse.data : [];
+    const orderItems = Array.isArray(ordersResponse.data) ? ordersResponse.data : [];
+
+    safeSetCounts({
+      cart: cartItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0),
+      wishlist: wishlistItems.length,
+      orders: orderItems.length,
+    });
   } catch {
-    cartCount.value = 0;
+    safeSetCounts({ cart: 0, wishlist: 0, orders: 0 });
   }
+}
+
+function safeSetCounts(payload) {
+  if (typeof ui.setCounts === 'function') {
+    ui.setCounts(payload);
+    return;
+  }
+
+  ui.counts = {
+    cart: Number(payload.cart || 0),
+    wishlist: Number(payload.wishlist || 0),
+    orders: Number(payload.orders || 0),
+  };
 }
 
 async function searchProducts(term) {
@@ -187,16 +218,38 @@ async function searchProducts(term) {
     return;
   }
 
+  const cachedResults = searchCache.get(query.toLowerCase());
+  if (cachedResults) {
+    searchResults.value = cachedResults;
+    showSuggestions.value = true;
+    return;
+  }
+
+  if (searchAbortController) {
+    searchAbortController.abort();
+  }
+  const controller = new AbortController();
+  searchAbortController = controller;
+
   isSearching.value = true;
   try {
-    const { data } = await api.get('/products', { params: { search: query } });
+    const { data } = await api.get('/products', {
+      params: { search: query },
+      signal: controller.signal,
+    });
     const list = data.data || data;
-    searchResults.value = Array.isArray(list) ? list.slice(0, 5) : [];
+    const results = Array.isArray(list) ? list.slice(0, 5) : [];
+    searchCache.set(query.toLowerCase(), results);
+    searchResults.value = results;
     showSuggestions.value = true;
   } catch {
+    if (controller.signal.aborted) return;
     searchResults.value = [];
   } finally {
-    isSearching.value = false;
+    if (searchAbortController === controller) {
+      isSearching.value = false;
+      searchAbortController = null;
+    }
   }
 }
 
@@ -227,11 +280,16 @@ watch(
 );
 
 onMounted(() => {
+  window.addEventListener('shop:sync-activity', loadCartCount);
   document.addEventListener('click', onDocumentClick);
 });
 
 onBeforeUnmount(() => {
   clearTimeout(searchTimer);
+  if (searchAbortController) {
+    searchAbortController.abort();
+  }
+  window.removeEventListener('shop:sync-activity', loadCartCount);
   document.removeEventListener('click', onDocumentClick);
 });
 
@@ -503,8 +561,34 @@ function onDocumentClick(event) {
   transform: translateY(-1px);
 }
 
+.icon-btn.pulse {
+  animation: iconPulse 0.85s ease;
+}
+
 .icon-btn .material-symbols-outlined {
   font-size: 18px;
+}
+
+.icon-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 2px solid #f6f8ff;
+  background: #0f8a47;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.icon-badge.orders {
+  background: #173a8f;
 }
 
 .cart-badge {
@@ -713,6 +797,18 @@ function onDocumentClick(event) {
 
   .search-dropdown {
     width: min(100%, 420px);
+  }
+}
+
+@keyframes iconPulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 </style>

@@ -185,10 +185,10 @@ const stats = [
 ];
 
 const categories = [
-  { name: 'Electronics', percent: 45 },
-  { name: 'Fashion', percent: 28 },
-  { name: 'Home & Living', percent: 15 },
-  { name: 'Accessories', percent: 12 },
+  { name: 'Men', percent: 35 },
+  { name: 'Women', percent: 30 },
+  { name: 'Shoes', percent: 20 },
+  { name: 'Accessories', percent: 15 },
 ];
 
 const recentOrders = [

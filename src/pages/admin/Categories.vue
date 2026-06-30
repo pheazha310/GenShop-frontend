@@ -12,7 +12,10 @@
       <article class="panel form-panel">
         <div class="panel-head">
           <h3>{{ form.id ? 'Edit category' : 'New category' }}</h3>
-          <button v-if="form.id" class="text-btn" type="button" @click="resetForm">Cancel edit</button>
+          <button v-if="form.id" class="text-btn" type="button" @click="resetForm">
+            <span class="material-symbols-rounded">close</span>
+            Cancel edit
+          </button>
         </div>
 
         <form class="form" @submit.prevent="saveCategory">
@@ -32,6 +35,7 @@
           </label>
 
           <button class="primary-btn" type="submit" :disabled="loading">
+            <span v-if="loading" class="material-symbols-rounded">hourglass_top</span>
             {{ loading ? 'Saving...' : form.id ? 'Update category' : 'Create category' }}
           </button>
         </form>
@@ -40,7 +44,10 @@
       <article class="panel">
         <div class="panel-head">
           <h3>Categories</h3>
-          <button class="ghost-btn" type="button" @click="loadCategories">Refresh</button>
+          <button class="ghost-btn" type="button" @click="loadCategories">
+            <span class="material-symbols-rounded">refresh</span>
+            Refresh
+          </button>
         </div>
 
         <div class="table-wrap">
@@ -62,12 +69,21 @@
                 <td>{{ category.products_count || 0 }}</td>
                 <td>
                   <span class="status" :class="{ active: category.is_active }">
+                    <span class="material-symbols-rounded" style="font-size:14px">
+                      {{ category.is_active ? 'check_circle' : 'remove_circle' }}
+                    </span>
                     {{ category.is_active ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
                 <td class="actions">
-                  <button class="link-btn" type="button" @click="editCategory(category)">Edit</button>
-                  <button class="danger-btn" type="button" @click="deleteCategory(category)">Delete</button>
+                  <button class="link-btn" type="button" @click="editCategory(category)">
+                    <span class="material-symbols-rounded" style="font-size:16px">edit</span>
+                    Edit
+                  </button>
+                  <button class="danger-btn" type="button" @click="deleteCategory(category)">
+                    <span class="material-symbols-rounded" style="font-size:16px">delete</span>
+                    Delete
+                  </button>
                 </td>
               </tr>
             </tbody>
@@ -142,13 +158,34 @@ onMounted(loadCategories);
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-size: 18px;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+}
+
 .page-head {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #0f8a47;
+  color: var(--accent);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -157,25 +194,39 @@ onMounted(loadCategories);
 
 h2 {
   margin: 0;
-  font-size: 34px;
-  color: #0a2e9a;
+  font-size: clamp(1.6rem, 2vw, 2rem);
+  color: var(--primary-dark);
+  font-family: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
 }
 
-.lede,
-.muted {
-  color: #667085;
+.lede {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
 }
 
 .panel {
   padding: 24px;
-  border: 1px solid #d6deeb;
-  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.panel:hover {
+  box-shadow: var(--shadow-lg);
 }
 
 .panel-head {
@@ -183,49 +234,81 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .panel-head h3 {
   margin: 0;
-  color: #0a2e9a;
+  font-size: 1.25rem;
+  color: var(--primary-dark);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .form {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 label span {
   font-size: 13px;
   font-weight: 700;
-  color: #31415f;
+  color: #30415f;
+  letter-spacing: 0.01em;
 }
 
 input,
 textarea {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #cfd9ea;
+  border: 1px solid #d5deee;
   outline: none;
   background: #fff;
+  color: var(--text);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+}
+
+input:hover,
+textarea:hover {
+  border-color: #c4d0e6;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+  transform: translateY(-1px);
 }
 
 input:focus,
 textarea:focus {
-  border-color: #0a3aa0;
-  box-shadow: 0 0 0 4px rgba(10, 58, 160, 0.08);
+  border-color: rgba(26, 61, 182, 0.5);
+  box-shadow: 0 0 0 4px rgba(26, 61, 182, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+  transform: translateY(-1px);
 }
 
 .checkbox {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.checkbox span {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .primary-btn,
@@ -234,19 +317,45 @@ textarea:focus {
 .danger-btn,
 .link-btn {
   min-height: 42px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid transparent;
-  background: #0a3aa0;
-  color: #fff;
   font-weight: 700;
   cursor: pointer;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
-.ghost-btn,
-.text-btn {
-  background: #fff;
-  color: #18233f;
-  border-color: #d6deeb;
+.primary-btn {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+.primary-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ghost-btn {
+  background: rgba(255, 255, 255, 0.82);
+  color: #2c3a61;
+  border-color: var(--border);
+}
+
+.ghost-btn:hover:not(:disabled) {
+  background: #f6f8fb;
+  border-color: #c4cdde;
+  transform: translateY(-1px);
 }
 
 .text-btn,
@@ -255,65 +364,134 @@ textarea:focus {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #0a3aa0;
+  color: var(--primary);
+  font-weight: 700;
+  border-radius: 0;
+}
+
+.text-btn:hover,
+.link-btn:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .danger-btn {
-  background: #c0362c;
+  background: #dc2626;
+  color: #fff;
+}
+
+.danger-btn:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
 }
 
 .table-wrap {
   overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 14px;
+}
+
+thead {
+  background: linear-gradient(180deg, rgba(26, 61, 182, 0.06), rgba(26, 61, 182, 0.02));
 }
 
 th {
-  padding: 16px 18px;
+  padding: 16px 20px;
   text-align: left;
   color: #667085;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  background: #eef3ff;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
 
 td {
-  padding: 18px;
+  padding: 18px 20px;
   border-bottom: 1px solid #e4ebf5;
-  vertical-align: top;
+  vertical-align: middle;
+}
+
+tbody tr {
+  transition: background 0.15s ease;
+}
+
+tbody tr:hover {
+  background: rgba(26, 61, 182, 0.02);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .status {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: 999px;
-  background: #f8d8d3;
-  color: #be3a2b;
+  background: #fef2f2;
+  color: #dc2626;
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid #fecaca;
+  transition: all 0.2s ease;
 }
 
 .status.active {
-  background: #dff5ea;
-  color: #0f5e43;
+  background: #ecfdf5;
+  color: #059669;
+  border-color: #a7f3d0;
 }
 
 .actions {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 @media (max-width: 1180px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .layout {
+    gap: 16px;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .panel-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  th,
+  td {
+    padding: 14px 16px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 </style>

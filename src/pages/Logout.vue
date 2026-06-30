@@ -17,6 +17,6 @@ const auth = useAuthStore();
 
 onMounted(async () => {
   await auth.logout();
-  router.push({ name: 'login', query: { logged_out: '1' } });
+  router.replace({ name: 'home' });
 });
 </script>

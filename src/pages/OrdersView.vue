@@ -1,11 +1,34 @@
 <template>
   <div class="page-shell">
-    <SectionHeading kicker="History" title="Orders" subtitle="Your own orders only." />
+    <section class="page-hero page-hero-orders">
+      <div class="hero-copy">
+        <p class="eyebrow">History</p>
+        <h1>Orders</h1>
+        <p class="hero-description">
+          Your own orders only. Review purchase history, check statuses, and revisit items you have already bought.
+        </p>
+        <div class="hero-pills">
+          <span>{{ orders.length }} order<span v-if="orders.length !== 1">s</span></span>
+          <span>Private to your account</span>
+        </div>
+      </div>
+      <div class="hero-aside">
+        <div class="hero-aside-card hero-aside-card-orders">
+          <span class="hero-aside-label">Latest status</span>
+          <strong>{{ orders[0]?.status || 'N/A' }}</strong>
+          <p>Track the newest order without opening the full history.</p>
+        </div>
+        <RouterLink class="primary-btn hero-action" to="/products">Shop again</RouterLink>
+      </div>
+    </section>
 
     <div class="page-grid">
       <section class="panel main-panel">
         <div class="panel-head">
-          <h3>{{ orders.length }} order<span v-if="orders.length !== 1">s</span></h3>
+          <div>
+            <span class="panel-kicker">Purchase log</span>
+            <h3>Recent orders</h3>
+          </div>
           <RouterLink class="ghost-link" to="/products">Shop again</RouterLink>
         </div>
 
@@ -42,7 +65,9 @@
         </div>
 
         <div v-else class="empty-state">
-          <div class="empty-icon">⌁</div>
+          <div class="empty-icon">
+            <span class="material-symbols-outlined">inventory_2</span>
+          </div>
           <h3>No orders yet</h3>
           <p>Once you complete checkout, your order history will appear here.</p>
           <RouterLink class="primary-btn" to="/products">Start shopping</RouterLink>
@@ -50,13 +75,15 @@
       </section>
 
       <aside class="panel side-panel">
-        <div class="side-stat">
+        <div class="side-stat highlight">
           <span>Total orders</span>
           <strong>{{ orders.length }}</strong>
+          <p>All purchases that belong to this account.</p>
         </div>
         <div class="side-stat">
           <span>Latest status</span>
           <strong>{{ orders[0]?.status || 'N/A' }}</strong>
+          <p>Use this to see the latest fulfillment state.</p>
         </div>
         <RouterLink class="primary-btn full" to="/products">Browse catalog</RouterLink>
       </aside>
@@ -67,7 +94,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import api from '../services/api';
-import SectionHeading from '../components/SectionHeading.vue';
 
 const orders = ref([]);
 
@@ -85,7 +111,9 @@ onMounted(async () => {
 <style scoped>
 .page-shell {
   display: grid;
-  gap: 20px;
+  gap: 24px;
+  width: 100%;
+  padding: 24px 32px;
 }
 
 .page-grid {
@@ -271,6 +299,184 @@ onMounted(async () => {
 @media (max-width: 980px) {
   .page-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.page-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  padding: 36px;
+  border: 1px solid rgba(214, 222, 235, 0.92);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent 30%),
+    linear-gradient(180deg, rgba(245, 248, 255, 0.96), rgba(255, 255, 255, 0.86));
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
+}
+
+.hero-copy {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.hero-copy h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4vw, 3.8rem);
+  line-height: 0.96;
+  color: #132a8b;
+}
+
+.hero-description {
+  margin: 0;
+  max-width: 64ch;
+  color: #667085;
+  line-height: 1.55;
+}
+
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-pills span,
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(208, 217, 235, 0.95);
+  background: rgba(255, 255, 255, 0.82);
+  color: #2c3a61;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hero-aside {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.hero-aside-card {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(214, 222, 235, 0.95);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.hero-aside-label,
+.panel-kicker {
+  color: #0f8a47;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hero-aside-card strong {
+  color: #132a8b;
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.hero-aside-card p,
+.side-copy,
+.muted {
+  color: #667085;
+}
+
+.hero-action {
+  width: 100%;
+}
+
+.panel {
+  border-radius: 24px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.05);
+  border-color: rgba(214, 222, 235, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.panel-head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.panel-head h3,
+.empty-state h3 {
+  margin: 4px 0 0;
+  color: #0a2e9a;
+}
+
+.order-card {
+  border-radius: 20px;
+  border-color: rgba(228, 235, 245, 0.98);
+}
+
+.status {
+  letter-spacing: 0.04em;
+}
+
+.primary-btn {
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0a3aa0, #173a8f);
+  color: #fff;
+  box-shadow: 0 14px 30px rgba(16, 46, 138, 0.22);
+}
+
+.empty-state {
+  border-radius: 24px;
+  border-color: #cfd9ea;
+  background:
+    radial-gradient(circle at top, rgba(37, 99, 235, 0.08), transparent 32%),
+    linear-gradient(180deg, rgba(238, 243, 255, 0.72), rgba(255, 255, 255, 0.9));
+}
+
+.empty-icon .material-symbols-outlined {
+  font-size: 30px;
+}
+
+.side-panel {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.side-stat {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid rgba(228, 235, 245, 0.98);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f8fbff, #ffffff);
+}
+
+.side-stat.highlight {
+  background: linear-gradient(180deg, rgba(237, 248, 242, 0.95), rgba(255, 255, 255, 0.96));
+}
+
+.side-stat p {
+  margin: 0;
+  color: #667085;
+  line-height: 1.45;
+  font-size: 14px;
+}
+
+@media (max-width: 980px) {
+  .page-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-hero,
+  .panel {
+    padding: 22px;
   }
 }
 </style>

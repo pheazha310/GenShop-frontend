@@ -1,25 +1,25 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
-import Home from '../pages/Home.vue';
-import Products from '../pages/Products.vue';
-import Categories from '../pages/Categories.vue';
-import ProductDetail from '../pages/ProductDetail.vue';
-import Login from '../pages/Login.vue';
-import Register from '../pages/Register.vue';
-import Wishlist from '../pages/WishlistView.vue';
-import Cart from '../pages/CartView.vue';
-import Checkout from '../pages/CheckoutView.vue';
-import Orders from '../pages/OrdersView.vue';
-import Profile from '../pages/ProfileView.vue';
-import Logout from '../pages/Logout.vue';
-import AdminLogin from '../pages/admin/Login.vue';
-import AdminDashboard from '../pages/admin/DashboardModern.vue';
-import AdminCategories from '../pages/admin/Categories.vue';
-import AdminProducts from '../pages/admin/Products.vue';
-import AdminOrders from '../pages/admin/Orders.vue';
-import AdminUsers from '../pages/admin/Users.vue';
-import AdminLogout from '../pages/admin/Logout.vue';
-import NotFound from '../pages/NotFound.vue';
+const Home = () => import('../pages/Home.vue');
+const Products = () => import('../pages/Products.vue');
+const Categories = () => import('../pages/Categories.vue');
+const ProductDetail = () => import('../pages/ProductDetail.vue');
+const Login = () => import('../pages/Login.vue');
+const Register = () => import('../pages/Register.vue');
+const Wishlist = () => import('../pages/WishlistView.vue');
+const Cart = () => import('../pages/CartView.vue');
+const Checkout = () => import('../pages/CheckoutView.vue');
+const Orders = () => import('../pages/OrdersView.vue');
+const Profile = () => import('../pages/ProfileView.vue');
+const Logout = () => import('../pages/Logout.vue');
+const AdminLogin = () => import('../pages/admin/Login.vue');
+const AdminDashboard = () => import('../pages/admin/DashboardModern.vue');
+const AdminCategories = () => import('../pages/admin/Categories.vue');
+const AdminProducts = () => import('../pages/admin/Products.vue');
+const AdminOrders = () => import('../pages/admin/Orders.vue');
+const AdminUsers = () => import('../pages/admin/Users.vue');
+const AdminLogout = () => import('../pages/admin/Logout.vue');
+const NotFound = () => import('../pages/NotFound.vue');
 
 const routes = [
   { path: '/', name: 'home', component: Home },
